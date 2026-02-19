@@ -155,3 +155,74 @@ git branch recovered-experiment  # Create branch at lost commit
 git stash drop  # Oops, lost stash
 git fsck --unreachable | grep commit  # Find unreachable commits
 git show <unreachable-hash>
+ PHASE 4: Advanced Workflows
+Scenario 7: Cherry-pick Strategies
+bash
+# Problem: Need specific commits from different branches
+# Task: Cherry-pick bug fixes to multiple releases
+
+# Setup multiple releases
+git checkout -b release/v1.0
+echo "v1.0" > version.txt
+git add version.txt
+git commit -m "Release v1.0"
+
+git checkout -b release/v1.1
+echo "v1.1" > version.txt
+git add version.txt
+git commit -m "Release v1.1"
+
+git checkout -b release/v2.0
+echo "v2.0" > version.txt
+git add version.txt
+git commit -m "Release v2.0"
+
+# Create bug fix
+git checkout develop
+git checkout -b bugfix/critical-security
+echo "// Security patch" > security.js
+git add security.js
+git commit -m "fix(security): Critical authentication bypass"
+
+# Expert cherry-pick workflow:
+# 1. Cherry-pick to all releases
+git checkout release/v1.0
+git cherry-pick -x bugfix/critical-security  # -x adds reference
+
+git checkout release/v1.1
+git cherry-pick -x bugfix/critical-security
+
+git checkout release/v2.0
+git cherry-pick -x bugfix/critical-security
+
+# 2. Cherry-pick range of commits
+git cherry-pick feature/login~3..feature/login
+
+# 3. Cherry-pick with strategy
+git cherry-pick --strategy=recursive -X theirs <commit-hash>
+Scenario 8: Complex Submodule Management
+bash
+# Problem: Managing projects with dependencies
+# Task: Add, update, and fix submodule issues
+
+# Create submodule
+git submodule add https://github.com/example/library.git libs/library
+git submodule status
+
+# Update submodules recursively
+git submodule foreach git pull origin main
+git submodule update --init --recursive
+
+# Fix detached HEAD in submodules
+cd libs/library
+git checkout main
+git pull
+cd ../..
+git add libs/library
+git commit -m "chore(deps): Update library to latest"
+
+# Submodule troubleshooting:
+# If submodule path is dirty:
+git submodule foreach --recursive git reset --hard
+git submodule update --init --recursive --force
+
