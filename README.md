@@ -101,3 +101,57 @@ git checkout --ours app.js     # Keep our version
 git checkout --theirs app.js   # Keep their version
 git add app.js
 git commit
+Scenario 5: Finding Bugs with Git Bisect
+bash
+# Problem: Bug introduced somewhere in last 50 commits
+# Task: Use binary search to find the culprit
+
+# Create bug history
+for i in {1..50}; do
+  if [ $i -eq 25 ]; then
+    echo "// BUG: Off by one error" > buggy.js
+  else
+    echo "// Working code" > buggy.js
+  fi
+  git add buggy.js
+  git commit -m "Commit $i"
+done
+
+# Expert bug hunting:
+git bisect start
+git bisect bad HEAD  # Current version is bad
+git bisect good HEAD~50  # 50 commits ago was good
+
+# Git will checkout middle commit
+# Test if bug exists:
+# If bug exists: git bisect bad
+# If bug fixed: git bisect good
+
+# Automate bisect with script
+git bisect run node test-script.js
+
+# When found, examine the culprit
+git show <culprit-hash>
+git bisect reset  # End bisect session
+Scenario 6: Git Reflog Recovery
+bash
+# Problem: Accidentally lost commits or branches
+# Task: Recover lost work using reflog
+
+# Create lost work
+git checkout -b experiment
+echo "// Groundbreaking feature" > lost.js
+git add lost.js
+git commit -m "experiment: Amazing new feature"
+git checkout develop
+git branch -D experiment  # Delete branch (commits "lost")
+
+# Expert recovery:
+git reflog  # Find the lost commit
+git checkout <lost-commit-hash>
+git branch recovered-experiment  # Create branch at lost commit
+
+# Recover dropped stash
+git stash drop  # Oops, lost stash
+git fsck --unreachable | grep commit  # Find unreachable commits
+git show <unreachable-hash>
