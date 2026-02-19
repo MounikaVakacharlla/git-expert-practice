@@ -61,4 +61,43 @@ git checkout feature/user-authentication
 git stash pop  # Apply and remove stash
 # OR
 git stash apply stash@{0}  # Apply without removing
+ PHASE 2: Advanced Branching & Merging
+Scenario 3: Complex Merge with Conflicts
+bash
+# Setup conflict scenario
+git checkout develop
+echo "console.log('Main app v1');" > app.js
+git add app.js
+git commit -m "Add app.js with v1"
 
+git checkout -b feature/payment-integration
+echo "function processPayment() {}" > payment.js
+git add payment.js
+git commit -m "feat(payment): Add payment processing"
+echo "console.log('Payment feature');" >> app.js
+git add app.js
+git commit -m "Update app.js with payment feature"
+
+git checkout develop
+echo "console.log('Main app v2');" > app.js
+git add app.js
+git commit -m "Update app.js on develop"
+
+# Problem: Merge feature with conflicts
+git merge feature/payment-integration
+# CONFLICT in app.js
+
+# Expert resolution techniques:
+# 1. Use mergetool
+git mergetool  # Configure with: git config merge.tool vscode
+
+# 2. Manual resolution with strategy
+git merge --abort  # Start over
+git merge -X theirs feature/payment-integration  # Auto-resolve using theirs
+git merge -X ours feature/payment-integration    # Auto-resolve using ours
+
+# 3. Advanced conflict resolution
+git checkout --ours app.js     # Keep our version
+git checkout --theirs app.js   # Keep their version
+git add app.js
+git commit
